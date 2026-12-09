@@ -1,0 +1,27 @@
+name: pqc
+version: 0.1.0
+repository: github.com/stackArmor/trivy-plugin-pqc
+maintainer: stackArmor
+summary: Agentless post-quantum cryptography (PQC) readiness and CBOM scanner for container images
+description: Walk OCI container image layers agentlessly to discover OS crypto packages, unpackaged runtimes (OpenJDK release, Go buildinfo, vendored libcrypto), embedded certificates/keystores, static crypto configs, and OCI ENV overrides, then evaluate EO 14412 and CNSA 2.0 readiness and emit CycloneDX 1.6 CBOMs.
+platforms:
+  - selector:
+      os: darwin
+      arch: amd64
+    uri: https://github.com/stackArmor/trivy-plugin-pqc/releases/download/v0.1.0/pqc_darwin_amd64.tar.gz
+    bin: ./pqc
+  - selector:
+      os: darwin
+      arch: arm64
+    uri: https://github.com/stackArmor/trivy-plugin-pqc/releases/download/v0.1.0/pqc_darwin_arm64.tar.gz
+    bin: ./pqc
+  - selector:
+      os: linux
+      arch: amd64
+    uri: https://github.com/stackArmor/trivy-plugin-pqc/releases/download/v0.1.0/pqc_linux_amd64.tar.gz
+    bin: ./pqc
+  - selector:
+      os: linux
+      arch: arm64
+    uri: https://github.com/stackArmor/trivy-plugin-pqc/releases/download/v0.1.0/pqc_linux_arm64.tar.gz
+    bin: ./pqc

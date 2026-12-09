@@ -1,0 +1,255 @@
+version: "2026.12"
+engines:
+  - name: openssl
+    display_name: OpenSSL
+    version_scheme: semver
+    aliases:
+      - openssl
+      - openssl-libs
+      - libssl3
+      - libssl3t64
+      - libssl1.1
+      - libcrypto3
+      - libcrypto3t64
+      - libcrypto1.1
+    key_establishment_min: "3.5.0"
+    digital_signature_min: "3.5.0"
+    cnsa20_min: "3.5.0"
+    pqc_algorithms:
+      - ML-KEM-768
+      - ML-KEM-1024
+      - ML-DSA-65
+      - ML-DSA-87
+      - SLH-DSA
+    upgrade_hint: "Upgrade OpenSSL to >= 3.5.0 (native FIPS 203/204/205) or enable oqsprovider in openssl.cnf"
+
+  - name: openjdk
+    display_name: OpenJDK
+    version_scheme: jep322
+    aliases:
+      - openjdk
+      - java-17-openjdk
+      - java-21-openjdk
+      - java-24-openjdk
+      - java-25-openjdk
+      - openjdk-17-jre
+      - openjdk-17-jre-headless
+      - openjdk-17-jdk
+      - openjdk-21-jre
+      - openjdk-21-jre-headless
+      - openjdk-21-jdk
+      - openjdk-24-jre
+      - openjdk-24-jdk
+      - openjdk-25-jre
+      - openjdk-25-jdk
+      - openjdk17
+      - openjdk21
+      - openjdk24
+      - openjdk25
+    key_establishment_min: "24.0.0"
+    digital_signature_min: "24.0.0"
+    cnsa20_min: "24.0.0"
+    pqc_algorithms:
+      - ML-KEM-768
+      - ML-KEM-1024
+      - ML-DSA-65
+      - ML-DSA-87
+    upgrade_hint: "Upgrade OpenJDK runtime to >= 24 (JEP 496 ML-KEM / JEP 497 ML-DSA) or add BouncyCastle >= 1.79"
+
+  - name: go-stdlib
+    display_name: Go crypto stdlib
+    version_scheme: semver
+    aliases:
+      - go-stdlib
+      - golang
+      - go
+    key_establishment_min: "1.24.0"
+    digital_signature_min: ""
+    cnsa20_min: ""
+    pqc_algorithms:
+      - X25519MLKEM768
+      - ML-KEM-768
+      - ML-KEM-1024
+    upgrade_hint: "Rebuild with Go >= 1.24 for hybrid ML-KEM TLS key establishment; add cloudflare/circl >= 1.5.0 for ML-DSA digital signatures"
+
+  - name: cloudflare-circl
+    display_name: Cloudflare CIRCL
+    version_scheme: semver
+    aliases:
+      - github.com/cloudflare/circl
+      - cloudflare-circl
+    key_establishment_min: "1.5.0"
+    digital_signature_min: "1.5.0"
+    cnsa20_min: "1.5.0"
+    pqc_algorithms:
+      - ML-KEM-768
+      - ML-KEM-1024
+      - ML-DSA-65
+      - ML-DSA-87
+    upgrade_hint: "Upgrade github.com/cloudflare/circl to >= 1.5.0 for standardized FIPS 203/204 support"
+
+  - name: bouncycastle
+    display_name: Bouncy Castle
+    version_scheme: semver
+    aliases:
+      - bouncycastle
+      - bcprov
+      - bcpkix
+      - bc-fips
+    key_establishment_min: "1.79.0"
+    digital_signature_min: "1.79.0"
+    cnsa20_min: "1.79.0"
+    pqc_algorithms:
+      - ML-KEM-768
+      - ML-KEM-1024
+      - ML-DSA-65
+      - ML-DSA-87
+      - SLH-DSA
+    upgrade_hint: "Upgrade Bouncy Castle (bcprov/bcpkix) to >= 1.79 for standardized FIPS 203/204/205 support"
+
+  - name: aws-lc
+    display_name: AWS-LC
+    version_scheme: semver
+    aliases:
+      - aws-lc
+      - libaws-lc
+    key_establishment_min: "1.38.0"
+    digital_signature_min: "1.44.0"
+    cnsa20_min: "1.44.0"
+    pqc_algorithms:
+      - ML-KEM-768
+      - ML-KEM-1024
+      - ML-DSA-65
+      - ML-DSA-87
+    upgrade_hint: "Upgrade AWS-LC to >= 1.44.0 for full FIPS 203/204 PQC support"
+
+  - name: boringssl
+    display_name: BoringSSL
+    version_scheme: semver
+    aliases:
+      - boringssl
+      - libboringssl
+    key_establishment_min: ""
+    digital_signature_min: ""
+    cnsa20_min: ""
+    pqc_algorithms: []
+    upgrade_hint: "Verify BoringSSL commit revision supports X25519MLKEM768/ML-DSA or migrate to a tracked release (AWS-LC / OpenSSL >= 3.5)"
+
+  - name: openssh
+    display_name: OpenSSH
+    version_scheme: semver
+    aliases:
+      - openssh
+      - openssh-server
+      - openssh-client
+      - openssh-server-default
+    key_establishment_min: "9.9.0"
+    digital_signature_min: ""
+    cnsa20_min: ""
+    pqc_algorithms:
+      - mlkem768x25519-sha256
+      - sntrup761x25519-sha512
+    upgrade_hint: "Upgrade OpenSSH to >= 9.9 for default mlkem768x25519-sha256 hybrid PQC key exchange"
+
+  - name: gnutls
+    display_name: GnuTLS
+    version_scheme: semver
+    aliases:
+      - gnutls
+      - libgnutls30
+      - libgnutls30t64
+      - gnutls-utils
+    key_establishment_min: "3.8.9"
+    digital_signature_min: ""
+    cnsa20_min: ""
+    pqc_algorithms:
+      - X25519MLKEM768
+    upgrade_hint: "Upgrade GnuTLS to >= 3.8.9 for hybrid ML-KEM TLS key exchange (note: ML-DSA signatures remain pending)"
+
+  - name: nss
+    display_name: Mozilla NSS
+    version_scheme: semver
+    aliases:
+      - nss
+      - libnss3
+    key_establishment_min: "3.105.0"
+    digital_signature_min: ""
+    cnsa20_min: ""
+    pqc_algorithms:
+      - X25519MLKEM768
+    upgrade_hint: "Upgrade NSS to >= 3.105 for hybrid X25519MLKEM768 TLS support"
+
+  - name: wolfssl
+    display_name: wolfSSL
+    version_scheme: semver
+    aliases:
+      - wolfssl
+      - libwolfssl
+    key_establishment_min: "5.7.2"
+    digital_signature_min: "5.7.2"
+    cnsa20_min: "5.7.2"
+    pqc_algorithms:
+      - ML-KEM-768
+      - ML-KEM-1024
+      - ML-DSA-65
+      - ML-DSA-87
+    upgrade_hint: "Upgrade wolfSSL to >= 5.7.2 with ML-KEM/ML-DSA enabled at build time"
+
+  - name: oqsprovider
+    display_name: Open Quantum Safe Provider
+    version_scheme: semver
+    aliases:
+      - oqsprovider
+      - oqs-provider
+    key_establishment_min: "0.6.0"
+    digital_signature_min: "0.6.0"
+    cnsa20_min: "0.7.0"
+    pqc_algorithms:
+      - ML-KEM-768
+      - ML-KEM-1024
+      - ML-DSA-65
+      - ML-DSA-87
+    upgrade_hint: "Ensure oqsprovider >= 0.7.0 is enabled in openssl.cnf or migrate to native OpenSSL >= 3.5"
+
+  - name: python-cryptography
+    display_name: Python cryptography
+    version_scheme: semver
+    aliases:
+      - cryptography
+      - python3-cryptography
+      - py3-cryptography
+    key_establishment_min: "45.0.0"
+    digital_signature_min: "45.0.0"
+    cnsa20_min: "45.0.0"
+    pqc_algorithms:
+      - ML-KEM
+      - ML-DSA
+    upgrade_hint: "Upgrade Python cryptography wheel (linked against OpenSSL >= 3.5) and remove vendored legacy libcrypto.so"
+
+  - name: pyopenssl
+    display_name: pyOpenSSL
+    version_scheme: semver
+    aliases:
+      - pyopenssl
+      - pyOpenSSL
+      - python3-openssl
+    key_establishment_min: "25.0.0"
+    digital_signature_min: "25.0.0"
+    cnsa20_min: "25.0.0"
+    pqc_algorithms:
+      - ML-KEM
+      - ML-DSA
+    upgrade_hint: "Upgrade pyOpenSSL and underlying Python cryptography/OpenSSL to PQC-capable releases"
+
+  - name: golang-x-crypto
+    display_name: golang.org/x/crypto
+    version_scheme: semver
+    aliases:
+      - golang.org/x/crypto
+      - golang-x-crypto
+    key_establishment_min: "0.33.0"
+    digital_signature_min: ""
+    cnsa20_min: ""
+    pqc_algorithms:
+      - mlkem768x25519-sha256
+    upgrade_hint: "Upgrade golang.org/x/crypto >= v0.33.0 for SSH mlkem768x25519-sha256 key exchange"
