@@ -129,6 +129,27 @@ func reconcileEngines(raw []model.CryptoEngine, configs []model.ConfigDirective)
 				continue
 			}
 		}
+		// If unpackaged Node.js (header or ELF binary) matches an OS-packaged or already-seen unpackaged
+		// Node.js at the same NormalizedVersion, merge notes and prefer the executable BinaryPath.
+		if e.Name == "nodejs" && e.SourceKind == model.SourceUnpackaged {
+			mergedNode := false
+			for i := range out {
+				if out[i].Name == "nodejs" && out[i].NormalizedVersion == e.NormalizedVersion {
+					if out[i].BinaryPath == "" && e.BinaryPath != "" {
+						out[i].BinaryPath = e.BinaryPath
+					}
+					if out[i].PURL == "" {
+						out[i].PURL = e.PURL
+					}
+					out[i].Notes = appendUnique(out[i].Notes, e.Notes...)
+					mergedNode = true
+					break
+				}
+			}
+			if mergedNode {
+				continue
+			}
+		}
 		dedupeKey := fmt.Sprintf("%s|%s|%s|%s", e.Name, e.NormalizedVersion, e.SourceKind, e.Provenance.Path)
 		if seenNonOS[dedupeKey] {
 			continue
@@ -256,6 +277,9 @@ func directiveTargetsEngine(d model.ConfigDirective, engineName string) bool {
 		return true
 	}
 	if d.SourceType == "nginx.conf" && (engineName == "openssl" || engineName == "aws-lc" || engineName == "boringssl") {
+		return true
+	}
+	if d.SourceType == "openssl.cnf" && engineName == "nodejs" {
 		return true
 	}
 	return false

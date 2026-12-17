@@ -151,3 +151,59 @@ func TestAppCertExpiringPast2031DowngradesFullPQC(t *testing.T) {
 		t.Fatalf("expected 1 app cert and 1 summarized system CA; app=%d sys=%d", len(rep.Certificates), rep.SystemTrustStoreSummary.Total)
 	}
 }
+
+func TestNodeJSDeduplicationAndOpenSSLConfigBlocking(t *testing.T) {
+	raw := analyzer.Result{
+		Engines: []model.CryptoEngine{
+			{
+				ID:                "node-hdr",
+				Name:              "nodejs",
+				DisplayName:       "Node.js",
+				RawVersion:        "24.7.0",
+				NormalizedVersion: "24.7.0",
+				PURL:              "pkg:generic/node@24.7.0",
+				SourceKind:        model.SourceUnpackaged,
+				Provenance:        model.Provenance{Path: "/usr/local/include/node/node_version.h", LayerIndex: 0, LayerTier: "base"},
+				Capabilities:      model.Capabilities{KeyEstablishment: true, DigitalSignature: true, CNSA20Params: true},
+				Notes:             []string{"Detected via unpackaged include/node/node_version.h"},
+			},
+			{
+				ID:                "node-bin",
+				Name:              "nodejs",
+				DisplayName:       "Node.js",
+				RawVersion:        "24.7.0",
+				NormalizedVersion: "24.7.0",
+				PURL:              "pkg:generic/node@24.7.0",
+				SourceKind:        model.SourceUnpackaged,
+				BinaryPath:        "/usr/local/bin/node",
+				Provenance:        model.Provenance{Path: "/usr/local/bin/node", LayerIndex: 0, LayerTier: "base"},
+				Capabilities:      model.Capabilities{KeyEstablishment: true, DigitalSignature: true, CNSA20Params: true},
+				Notes:             []string{"Detected via ELF .rodata in /usr/local/bin/node"},
+			},
+		},
+		Configs: []model.ConfigDirective{
+			{
+				ID:           "ssl-conf-block",
+				SourceType:   "openssl.cnf",
+				TargetEngine: "openssl",
+				Key:          "Groups",
+				Value:        "P-256:X25519",
+				Effect:       model.EffectBlocksPQC,
+				Detail:       "openssl.cnf restricts Groups to classical curves",
+				Provenance:   model.Provenance{Path: "/etc/ssl/openssl.cnf", LayerIndex: 1, LayerTier: "app"},
+			},
+		},
+	}
+
+	rep := Evaluate(model.ImageMetadata{Reference: "node24-blocked:test", LayerCount: 2}, raw, EvaluateOptions{ScannerVersion: "0.1.0"})
+	if len(rep.Engines) != 1 {
+		t.Fatalf("expected header+binary Node.js 24.7.0 to deduplicate into 1 engine, got %d: %+v", len(rep.Engines), rep.Engines)
+	}
+	if rep.Engines[0].BinaryPath != "/usr/local/bin/node" {
+		t.Fatalf("expected merged Node.js engine to retain BinaryPath, got %q", rep.Engines[0].BinaryPath)
+	}
+	if rep.Engines[0].EffectiveVerdict != model.VerdictConfigBlocked || rep.OverallVerdict != model.VerdictConfigBlocked {
+		t.Fatalf("expected openssl.cnf blocking directive to downgrade Node.js to CONFIG_BLOCKED; engine=%s overall=%s",
+			rep.Engines[0].EffectiveVerdict, rep.OverallVerdict)
+	}
+}

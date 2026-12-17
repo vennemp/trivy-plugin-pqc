@@ -81,11 +81,24 @@ func (a *Analyzer) AnalyzeConfig(_ context.Context, cfg *v1.ConfigFile, out *ana
 		case "JAVA_TOOL_OPTIONS", "JAVA_OPTS", "_JAVA_OPTIONS":
 			a.inspectJavaFlags(key, val, prov, &idx, out)
 		case "NODE_OPTIONS":
+			if strings.Contains(lowerVal, "--tls-max-v1.2") {
+				out.Configs = append(out.Configs, model.ConfigDirective{
+					ID:           fmt.Sprintf("env:node:%d", idx),
+					SourceType:   "oci-env",
+					TargetEngine: "nodejs",
+					Key:          key,
+					Value:        val,
+					Effect:       model.EffectBlocksPQC,
+					Detail:       "OCI ENV NODE_OPTIONS caps TLS at 1.2 (--tls-max-v1.2), blocking TLS 1.3 hybrid ML-KEM key exchange",
+					Provenance:   prov,
+				})
+				idx++
+			}
 			if strings.Contains(lowerVal, "--tls-min-v1.0") || strings.Contains(lowerVal, "--tls-min-v1.1") {
 				out.Configs = append(out.Configs, model.ConfigDirective{
 					ID:           fmt.Sprintf("env:node:%d", idx),
 					SourceType:   "oci-env",
-					TargetEngine: "openssl",
+					TargetEngine: "nodejs",
 					Key:          key,
 					Value:        val,
 					Effect:       model.EffectWeakClassical,
@@ -93,11 +106,12 @@ func (a *Analyzer) AnalyzeConfig(_ context.Context, cfg *v1.ConfigFile, out *ana
 					Provenance:   prov,
 				})
 				idx++
-			} else if strings.Contains(lowerVal, "--openssl-config") {
+			}
+			if strings.Contains(lowerVal, "--openssl-config") {
 				out.Configs = append(out.Configs, model.ConfigDirective{
 					ID:           fmt.Sprintf("env:node:%d", idx),
 					SourceType:   "oci-env",
-					TargetEngine: "openssl",
+					TargetEngine: "nodejs",
 					Key:          key,
 					Value:        val,
 					Effect:       model.EffectInformational,

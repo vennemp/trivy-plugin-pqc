@@ -253,3 +253,20 @@ engines:
     pqc_algorithms:
       - mlkem768x25519-sha256
     upgrade_hint: "Upgrade golang.org/x/crypto >= v0.33.0 for SSH mlkem768x25519-sha256 key exchange"
+
+  - name: nodejs
+    display_name: Node.js
+    version_scheme: semver
+    aliases:
+      - nodejs
+      - node
+    key_establishment_min: "24.0.0"
+    digital_signature_min: "24.7.0"
+    cnsa20_min: "24.7.0"
+    pqc_algorithms:
+      - X25519MLKEM768
+      - ML-KEM-768
+      - ML-KEM-1024
+      - ML-DSA-65
+      - ML-DSA-87
+    upgrade_hint: "Upgrade Node.js to >= 24.7.0 (bundled OpenSSL 3.5 with TLS ML-KEM and native node:crypto ML-KEM/ML-DSA support)"

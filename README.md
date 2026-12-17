@@ -4,7 +4,7 @@ Agentless post-quantum cryptography (PQC) readiness and **CycloneDX 1.6 CBOM** s
 
 ## Why This Exists
 
-SBOM-only scanners miss unpackaged runtimes (e.g., `COPY --from=amazoncorretto:17` OpenJDK `<JAVA_HOME>/release` images, vendored Python wheel `libcrypto.so`, static Go binaries) as well as static crypto configurations (`openssl.cnf`, `java.security`, `nginx.conf`, `sshd_config`), embedded certificates/keystores, and OCI `ENV` flags (`GODEBUG=tlsmlkem=0`).
+SBOM-only scanners miss unpackaged runtimes (e.g., `COPY --from=amazoncorretto:17` OpenJDK `<JAVA_HOME>/release` images, distroless/copied Node.js `node_version.h` & ELF `.rodata`, vendored Python wheel `libcrypto.so`, static Go binaries) as well as static crypto configurations (`openssl.cnf`, `java.security`, `nginx.conf`, `sshd_config`), embedded certificates/keystores, and OCI `ENV` flags (`GODEBUG=tlsmlkem=0`, `NODE_OPTIONS=--tls-max-v1.2`).
 
 `trivy-plugin-pqc` walks OCI container image layers once—top-to-bottom with whiteout and layer-provenance tracking—to correlate all five signal sources and evaluate readiness against:
 * **Executive Order 14412** (Key Establishment by **Dec 31, 2030**; Digital Signatures by **Dec 31, 2031**; operationally accelerated by Dec 2, 2026 ONCD/NSA/CISA joint guidance & NSA Advisory PP-26-4956).

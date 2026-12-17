@@ -37,7 +37,7 @@ var (
 	}
 )
 
-// Analyzer detects unpackaged OpenJDK runtimes, Go binaries (debug/buildinfo),
+// Analyzer detects unpackaged OpenJDK and Node.js runtimes, Go binaries (debug/buildinfo),
 // ELF shared/vendored crypto .so libraries, Python crypto packages, and BouncyCastle JARs.
 type Analyzer struct {
 	Catalog *catalog.Catalog
@@ -58,6 +58,10 @@ func (a *Analyzer) Match(p string, size int64, mode int64) bool {
 
 	// 1. Unpackaged OpenJDK <JAVA_HOME>/release
 	if base == "release" && size <= 64<<10 {
+		return true
+	}
+	// 1b. Unpackaged Node.js include/node/node_version.h
+	if isNodeVersionHeader(p) && size <= maxNodeHeaderBytes {
 		return true
 	}
 	// 2. Python dist-info METADATA
@@ -125,6 +129,8 @@ func (a *Analyzer) Analyze(_ context.Context, fc *analyzer.FileContext, out *ana
 	switch {
 	case base == "release":
 		return a.analyzeOpenJDKRelease(fc, out)
+	case isNodeVersionHeader(clean):
+		return a.analyzeNodeHeader(fc, out)
 	case base == "METADATA" && strings.Contains(clean, ".dist-info/"):
 		return a.analyzePythonMetadata(fc, out)
 	case strings.HasSuffix(lowerBase, ".jar"):
@@ -167,7 +173,7 @@ func (a *Analyzer) analyzeOpenJDKRelease(fc *analyzer.FileContext, out *analyzer
 		return nil
 	}
 	// Require at least one JDK-specific marker to prevent false positives.
-	if kv["IMPLEMENTOR"] == "" && kv["JAVA_RUNTIME_VERSION"] == "" && kv["MODULES"] == "" {
+	if kv["IMPLEMENTOR"] == "" && kv["IMPLEMENTOR_VERSION"] == "" && kv["JAVA_RUNTIME_VERSION"] == "" && kv["MODULES"] == "" {
 		return nil
 	}
 
@@ -184,6 +190,20 @@ func (a *Analyzer) analyzeOpenJDKRelease(fc *analyzer.FileContext, out *analyzer
 	var notes []string
 	if impl := kv["IMPLEMENTOR"]; impl != "" {
 		notes = append(notes, "Implementor: "+impl)
+	}
+	if implVer := kv["IMPLEMENTOR_VERSION"]; implVer != "" {
+		notes = append(notes, "Implementor version: "+implVer)
+	}
+	if modsRaw := kv["MODULES"]; modsRaw != "" {
+		mods := strings.Fields(modsRaw)
+		modSet := make(map[string]bool, len(mods))
+		for _, m := range mods {
+			modSet[m] = true
+		}
+		notes = append(notes, fmt.Sprintf("JPMS modules: %d", len(mods)))
+		if !modSet["jdk.crypto.ec"] {
+			notes = append(notes, "Custom jlink image omits jdk.crypto.ec")
+		}
 	}
 	notes = append(notes, "Detected via unpackaged <JAVA_HOME>/release metadata")
 
@@ -202,6 +222,42 @@ func (a *Analyzer) analyzeOpenJDKRelease(fc *analyzer.FileContext, out *analyzer
 		Notes:             notes,
 	})
 	return nil
+}
+
+func (a *Analyzer) analyzeNodeHeader(fc *analyzer.FileContext, out *analyzer.Result) error {
+	rc, err := fc.Open()
+	if err != nil {
+		return err
+	}
+	defer rc.Close()
+
+	ver, err := parseNodeVersionHeader(rc)
+	if err != nil || ver == "" {
+		return err
+	}
+	a.emitNodeEngine(ver, "", []string{"Detected via unpackaged include/node/node_version.h"}, fc, out)
+	return nil
+}
+
+func (a *Analyzer) emitNodeEngine(rawVer, binaryPath string, notes []string, fc *analyzer.FileContext, out *analyzer.Result) {
+	entry, normVer, caps, ok := a.Catalog.Evaluate("nodejs", rawVer)
+	if !ok {
+		return
+	}
+	out.Engines = append(out.Engines, model.CryptoEngine{
+		ID:                fmt.Sprintf("engine:unpackaged:nodejs:%s:%s", normVer, fc.Path),
+		Name:              entry.Name,
+		DisplayName:       entry.DisplayName,
+		RawVersion:        rawVer,
+		NormalizedVersion: normVer,
+		PURL:              fmt.Sprintf("pkg:generic/node@%s", url.PathEscape(normVer)),
+		SourceKind:        model.SourceUnpackaged,
+		BinaryPath:        binaryPath,
+		Provenance:        fc.Provenance,
+		Capabilities:      caps,
+		UpgradeHint:       entry.UpgradeHint,
+		Notes:             notes,
+	})
 }
 
 func (a *Analyzer) analyzePythonMetadata(fc *analyzer.FileContext, out *analyzer.Result) error {
@@ -437,6 +493,32 @@ func (a *Analyzer) analyzeExecutableELF(fc *analyzer.FileContext, out *analyzer.
 		lower := strings.ToLower(lib)
 		if isCryptoSharedLib(lower) || strings.HasPrefix(lower, "libgnutls") || strings.HasPrefix(lower, "libnss") {
 			cryptoLibs = append(cryptoLibs, lib)
+		}
+	}
+
+	// 2a. Unpackaged Node.js ELF binary (.rodata inspector product string).
+	if isNodeBinaryName(strings.ToLower(path.Base(fc.Path))) {
+		if nodeVer, nodeErr := parseNodeELFBinary(ef); nodeErr == nil && nodeVer != "" {
+			notes := []string{fmt.Sprintf("Detected via ELF .rodata in %s", fc.Path)}
+			if len(cryptoLibs) > 0 {
+				notes = append(notes, fmt.Sprintf("Dynamically links system crypto libraries: %s", strings.Join(cryptoLibs, ", ")))
+			} else {
+				notes = append(notes, "Uses bundled OpenSSL (statically linked)")
+			}
+			a.emitNodeEngine(nodeVer, fc.Path, notes, fc, out)
+			if len(cryptoLibs) > 0 {
+				out.Configs = append(out.Configs, model.ConfigDirective{
+					ID:           fmt.Sprintf("directive:elf-link:%s", fc.Path),
+					SourceType:   "elf-binary",
+					TargetEngine: "openssl",
+					Key:          "DT_NEEDED",
+					Value:        strings.Join(cryptoLibs, ", "),
+					Effect:       model.EffectInformational,
+					Detail:       fmt.Sprintf("Executable %s dynamically links crypto libraries: %s", fc.Path, strings.Join(cryptoLibs, ", ")),
+					Provenance:   fc.Provenance,
+				})
+			}
+			return nil
 		}
 	}
 
