@@ -13,8 +13,8 @@ import (
 	"time"
 
 	keystore "github.com/pavlo-v-chernykh/keystore-go/v4"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/model"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/testutil"
+	"github.com/vennemp/trivy-plugin-pqc/internal/model"
+	"github.com/vennemp/trivy-plugin-pqc/internal/testutil"
 )
 
 func runJSON(t *testing.T, args ...string) (*model.ScanReport, int, string) {

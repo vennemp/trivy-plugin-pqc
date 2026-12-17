@@ -9,9 +9,9 @@ import (
 	"strings"
 
 	rpmdb "github.com/knqyf263/go-rpmdb/pkg"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/analyzer"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/catalog"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/model"
+	"github.com/vennemp/trivy-plugin-pqc/internal/analyzer"
+	"github.com/vennemp/trivy-plugin-pqc/internal/catalog"
+	"github.com/vennemp/trivy-plugin-pqc/internal/model"
 	_ "modernc.org/sqlite"
 )
 

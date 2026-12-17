@@ -9,11 +9,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/stackArmor/trivy-plugin-pqc/internal/analyzer"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/catalog"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/model"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/oci"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/testutil"
+	"github.com/vennemp/trivy-plugin-pqc/internal/analyzer"
+	"github.com/vennemp/trivy-plugin-pqc/internal/catalog"
+	"github.com/vennemp/trivy-plugin-pqc/internal/model"
+	"github.com/vennemp/trivy-plugin-pqc/internal/oci"
+	"github.com/vennemp/trivy-plugin-pqc/internal/testutil"
 )
 
 func TestOpenJDKReleaseAndFalsePositiveRejection(t *testing.T) {

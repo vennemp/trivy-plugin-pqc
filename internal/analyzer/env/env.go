@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	v1 "github.com/google/go-containerregistry/pkg/v1"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/analyzer"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/model"
+	"github.com/vennemp/trivy-plugin-pqc/internal/analyzer"
+	"github.com/vennemp/trivy-plugin-pqc/internal/model"
 )
 
 // Analyzer inspects OCI image Config.Env, Config.Cmd, and Config.Entrypoint for PQC/crypto overrides.

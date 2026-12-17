@@ -4,16 +4,16 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/stackArmor/trivy-plugin-pqc/internal/analyzer"
-	certan "github.com/stackArmor/trivy-plugin-pqc/internal/analyzer/cert"
-	cfgan "github.com/stackArmor/trivy-plugin-pqc/internal/analyzer/config"
-	envan "github.com/stackArmor/trivy-plugin-pqc/internal/analyzer/env"
-	ospkgan "github.com/stackArmor/trivy-plugin-pqc/internal/analyzer/ospkg"
-	rtan "github.com/stackArmor/trivy-plugin-pqc/internal/analyzer/runtime"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/catalog"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/model"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/oci"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/policy"
+	"github.com/vennemp/trivy-plugin-pqc/internal/analyzer"
+	certan "github.com/vennemp/trivy-plugin-pqc/internal/analyzer/cert"
+	cfgan "github.com/vennemp/trivy-plugin-pqc/internal/analyzer/config"
+	envan "github.com/vennemp/trivy-plugin-pqc/internal/analyzer/env"
+	ospkgan "github.com/vennemp/trivy-plugin-pqc/internal/analyzer/ospkg"
+	rtan "github.com/vennemp/trivy-plugin-pqc/internal/analyzer/runtime"
+	"github.com/vennemp/trivy-plugin-pqc/internal/catalog"
+	"github.com/vennemp/trivy-plugin-pqc/internal/model"
+	"github.com/vennemp/trivy-plugin-pqc/internal/oci"
+	"github.com/vennemp/trivy-plugin-pqc/internal/policy"
 )
 
 type Options struct {

@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/model"
+	"github.com/vennemp/trivy-plugin-pqc/internal/model"
 )
 
 // CycloneDX 1.6 CBOM data structures (RFC-compliant subset focused on cryptographic-asset & software components).

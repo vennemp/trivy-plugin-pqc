@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"io"
 
-	"github.com/stackArmor/trivy-plugin-pqc/internal/model"
+	"github.com/vennemp/trivy-plugin-pqc/internal/model"
 )
 
 // WriteJSON renders the native ScanReport as pretty-printed JSON.

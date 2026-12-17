@@ -7,8 +7,8 @@ import (
 	"path"
 	"strings"
 
-	"github.com/stackArmor/trivy-plugin-pqc/internal/analyzer"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/model"
+	"github.com/vennemp/trivy-plugin-pqc/internal/analyzer"
+	"github.com/vennemp/trivy-plugin-pqc/internal/model"
 )
 
 // Analyzer parses static crypto configuration files baked into container images:

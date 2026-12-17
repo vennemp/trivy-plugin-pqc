@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stackArmor/trivy-plugin-pqc/internal/analyzer"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/model"
+	"github.com/vennemp/trivy-plugin-pqc/internal/analyzer"
+	"github.com/vennemp/trivy-plugin-pqc/internal/model"
 )
 
 func TestCrossLayerConfigBlockedDowngradesPQCEngine(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"io"
 
 	v1 "github.com/google/go-containerregistry/pkg/v1"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/model"
+	"github.com/vennemp/trivy-plugin-pqc/internal/model"
 )
 
 // FileContext provides bounded, safe access to a surviving file inside an OCI image layer.

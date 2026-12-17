@@ -1,4 +1,4 @@
-module github.com/stackArmor/trivy-plugin-pqc
+module github.com/vennemp/trivy-plugin-pqc
 
 go 1.26.11
 

@@ -8,9 +8,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/stackArmor/trivy-plugin-pqc/internal/model"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/report"
-	"github.com/stackArmor/trivy-plugin-pqc/internal/scanner"
+	"github.com/vennemp/trivy-plugin-pqc/internal/model"
+	"github.com/vennemp/trivy-plugin-pqc/internal/report"
+	"github.com/vennemp/trivy-plugin-pqc/internal/scanner"
 )
 
 var version = "0.1.0"
